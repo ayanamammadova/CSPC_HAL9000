@@ -1,4 +1,5 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 def load_raw(path):
     """Read the raw CSV and return a DataFrame."""
@@ -19,6 +20,9 @@ def flag_outliers_iqr(df):
     q3 = X.quantile(0.75)
     iqr = q3 - q1
     return (X < q1 - 1.5 * iqr) | (X > q3 + 1.5 * iqr)
+def split_data(df):
+    """Split the DataFrame into training and testing sets."""
+    return train_test_split(df, test_size=0.2, stratify=df["quality"], random_state=42)
 
 if __name__ == "__main__":
     df = load_raw("data/raw/winequality-data.csv")
@@ -29,3 +33,8 @@ if __name__ == "__main__":
     print("Without duplicates:", df.shape)
     flags = flag_outliers_iqr(df)
     print("Wines flagged by IQR:", flags.any(axis=1).sum())
+    train, test = split_data(df)
+    print("Train:", train.shape, "Test:", test.shape)
+    df.to_csv("data/processed/clean_wine.csv", index=False)
+    train.to_csv("data/processed/train.csv", index=False)
+    test.to_csv("data/processed/test.csv", index=False)
