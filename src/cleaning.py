@@ -1,0 +1,31 @@
+import pandas as pd
+
+def load_raw(path):
+    """Read the raw CSV and return a DataFrame."""
+    return pd.read_csv(path)
+
+def drop_id(df):
+    """Return df without the 'id' column."""
+    return df.drop(columns="id")
+
+def remove_duplicates(df):
+    """Return df with exact duplicate rows removed."""
+    return df.drop_duplicates()
+
+def flag_outliers_iqr(df):
+    """Return a True/False table marking values outside the IQR range."""
+    X = df.drop(columns="quality")
+    q1 = X.quantile(0.25)
+    q3 = X.quantile(0.75)
+    iqr = q3 - q1
+    return (X < q1 - 1.5 * iqr) | (X > q3 + 1.5 * iqr)
+
+if __name__ == "__main__":
+    df = load_raw("data/raw/winequality-data.csv")
+    print("Raw:", df.shape)
+    df = drop_id(df)
+    print("Without id:", df.shape)
+    df = remove_duplicates(df)
+    print("Without duplicates:", df.shape)
+    flags = flag_outliers_iqr(df)
+    print("Wines flagged by IQR:", flags.any(axis=1).sum())
