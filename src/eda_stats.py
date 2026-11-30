@@ -17,6 +17,16 @@ def plot_correlation_heatmap(df, path):
     plt.tight_layout()
     plt.savefig(path, dpi=150)
     plt.close()
+def plot_alcohol_by_quality(df, path):
+    """Save a boxplot of alcohol content for each quality level."""
+    plt.figure(figsize=(8, 5))
+    sns.boxplot(data=df, x="quality", y="alcohol", color="lightsteelblue")
+    plt.xlabel("Quality score (tasters)")
+    plt.ylabel("Alcohol (% vol)")
+    plt.title("Alcohol content by quality level")
+    plt.tight_layout()
+    plt.savefig(path, dpi=150)
+    plt.close()
 def split_by_quality(df, threshold=7):
     """Return alcohol values for good wines (>= threshold) and the rest."""
     good = df.loc[df["quality"] >= threshold, "alcohol"]
@@ -37,13 +47,14 @@ if __name__ == "__main__":
     df = load_clean("data/processed/clean_wine.csv")
     descriptive_stats(df).to_csv("results/tables/descriptive_statistics.csv")
     plot_correlation_heatmap(df, "results/figures/correlation_heatmap.png")
+    plot_alcohol_by_quality(df, "results/figures/alcohol_by_quality.png")
     print("Saved descriptive statistics and heatmap.")
     good,rest = split_by_quality(df)
     print("Median alcohol - good:", good.median(), "rest:", rest.median())
     results = run_hypothesis_tests(good, rest)
     print(results)
     results.to_csv("results/tables/hypothesis_tests.csv", index=False)
-    
+
 
 
 
