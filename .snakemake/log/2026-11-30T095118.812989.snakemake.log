@@ -1,0 +1,57 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-11-30 09:51:18
+  Workflow ID: e9bc541d-c7f8-450b-8516-99ae0dc5fbfd
+  Platform: Linux-7.0.0-42-generic-x86_64-with-glibc2.43
+  Host: ufaz-HP-ProBook-4-G1i-16-inch-Notebook-AI-PC
+  User: ufaz
+  Snakemake version: 9.27.0
+  Python version: 3.11.9 (main, Apr 19 2024, 16:48:06) [GCC 11.2.0]
+  Command: /home/ufaz/miniconda3/envs/cspc/bin/snakemake --cores 1
+  Snakefile: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000/Snakefile
+  Base directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Run directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Working directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Config file(s): []
+  Config MD5: 99914b932bd37a50b983c5e7c90ae93b
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 1 (use --cores to define parallelism)
+Rules claiming more threads will be scaled down.
+Job stats:
+job          count
+---------  -------
+eda_stats        1
+all              1
+total            2
+
+Select jobs to execute...
+Execute 1 jobs...
+[Mon Nov 30 09:51:19 2026]
+localrule eda_stats:
+    input: data/processed/clean_wine.csv
+    output: results/tables/descriptive_statistics.csv, results/figures/correlation_heatmap.png, results/tables/hypothesis_tests.csv
+    jobid: 2
+    reason: Missing output files: results/tables/hypothesis_tests.csv
+    resources: tmpdir=/tmp
+RuleException:
+CalledProcessError in file "/home/ufaz/CSPC_HAL9000/CSPC_HAL9000/Snakefile", line 30:
+Command 'set -euo pipefail;  python src/eda_stats.py' returned non-zero exit status 1.
+[Mon Nov 30 09:51:20 2026]
+Error in rule eda_stats:
+    message: None
+    jobid: 2
+    input: data/processed/clean_wine.csv
+    output: results/tables/descriptive_statistics.csv, results/figures/correlation_heatmap.png, results/tables/hypothesis_tests.csv
+    shell:
+        python src/eda_stats.py
+        (command exited with non-zero exit code)
+Shutting down, this might take some time.
+Exiting because a job execution failed. Look above for error messages
+Complete log(s): /home/ufaz/CSPC_HAL9000/CSPC_HAL9000/.snakemake/log/2026-11-30T095118.812989.snakemake.log
+Elapsed time: 0:00:01.789845
+WorkflowError:
+At least one job did not complete successfully.

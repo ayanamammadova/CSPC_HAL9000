@@ -4,6 +4,7 @@ rule all:
         "results/tables/cleaning_summary.csv",
         "results/tables/descriptive_statistics.csv",
         "results/figures/correlation_heatmap.png",
+        "results/tables/hypothesis_tests.csv",
         "results/tables/regression_metrics.csv",
         "results/figures/regression_predictions.png",
         "results/tables/classification_metrics.csv",
@@ -11,28 +12,43 @@ rule all:
         "results/tables/cluster_summary.csv",
         "results/figures/clusters_pca.png"
 
+
 rule cleaning:
     input: "data/raw/winequality-data.csv"
-    output: "data/processed/clean_wine.csv", "results/tables/cleaning_summary.csv"
+    output:
+        "data/processed/clean_wine.csv",
+        "results/tables/cleaning_summary.csv"
     shell: "python src/cleaning.py"
 
-rule statistics:
+
+rule eda_stats:
     input: "data/processed/clean_wine.csv"
-    output: "results/tables/descriptive_statistics.csv", "results/figures/correlation_heatmap.png"
-    shell: "python src/statistics.py"
+    output:
+        "results/tables/descriptive_statistics.csv",
+        "results/figures/correlation_heatmap.png",
+        "results/tables/hypothesis_tests.csv"
+    shell: "python src/eda_stats.py"
+
 
 rule regression:
     input: "data/processed/clean_wine.csv"
-    output: "results/tables/regression_metrics.csv", "results/figures/regression_predictions.png"
+    output:
+        "results/tables/regression_metrics.csv",
+        "results/figures/regression_predictions.png"
     shell: "python src/regression.py"
+
 
 rule classification:
     input: "data/processed/clean_wine.csv"
-    output: "results/tables/classification_metrics.csv", "results/figures/confusion_matrix.png"
+    output:
+        "results/tables/classification_metrics.csv",
+        "results/figures/confusion_matrix.png"
     shell: "python src/classification.py"
+
 
 rule clustering:
     input: "data/processed/clean_wine.csv"
-    output: "results/tables/cluster_summary.csv", "results/figures/clusters_pca.png"
+    output:
+        "results/tables/cluster_summary.csv",
+        "results/figures/clusters_pca.png"
     shell: "python src/clustering.py"
-
