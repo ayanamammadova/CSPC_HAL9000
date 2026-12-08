@@ -13,11 +13,14 @@ rule all:
         "results/figures/clusters_pca.png"
 
 
-rule cleaning:
+rule clean_data:
     input: "data/raw/winequality-data.csv"
+
     output:
-        "data/processed/clean_wine.csv",
-        "results/tables/cleaning_summary.csv"
+        clean="data/processed/clean_wine.csv",
+        train="data/processed/train.csv",
+        test="data/processed/test.csv",
+        summary="results/tables/cleaning_summary.csv"
     shell: "python src/cleaning.py"
 
 

@@ -1,0 +1,21 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-08 18:43:23
+  Workflow ID: 0fb28b43-ad1b-4fc5-a6bd-f534bdaeafbc
+  Platform: Linux-7.0.0-42-generic-x86_64-with-glibc2.43
+  Host: ufaz-HP-ProBook-4-G1i-16-inch-Notebook-AI-PC
+  User: ufaz
+  Snakemake version: 9.27.0
+  Python version: 3.11.9 (main, Apr 19 2024, 16:48:06) [GCC 11.2.0]
+  Command: /home/ufaz/miniconda3/envs/cspc/bin/snakemake --cores 1 results/tables/descriptive_statistics.csv
+  Snakefile: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000/Snakefile
+  Base directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Run directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Working directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Config file(s): []
+  Config MD5: 99914b932bd37a50b983c5e7c90ae93b
+
+Building DAG of jobs...
+Nothing to be done (all requested files are present and up to date).

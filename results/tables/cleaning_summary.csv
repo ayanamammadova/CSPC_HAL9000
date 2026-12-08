@@ -1,0 +1,6 @@
+step,rows
+raw,3918
+after removing duplicates,3298
+flagged by IQR (kept),565
+train set,2638
+test set,660

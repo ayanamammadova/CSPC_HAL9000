@@ -1,0 +1,68 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-08 18:35:37
+  Workflow ID: ff8cb22a-4b98-49f3-9f68-13b45080cb79
+  Platform: Linux-7.0.0-42-generic-x86_64-with-glibc2.43
+  Host: ufaz-HP-ProBook-4-G1i-16-inch-Notebook-AI-PC
+  User: ufaz
+  Snakemake version: 9.27.0
+  Python version: 3.11.9 (main, Apr 19 2024, 16:48:06) [GCC 11.2.0]
+  Command: /home/ufaz/miniconda3/envs/cspc/bin/snakemake --cores 1
+  Snakefile: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000/Snakefile
+  Base directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Run directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Working directory: /home/ufaz/CSPC_HAL9000/CSPC_HAL9000
+  Config file(s): []
+  Config MD5: 99914b932bd37a50b983c5e7c90ae93b
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 1 (use --cores to define parallelism)
+Rules claiming more threads will be scaled down.
+Job stats:
+job               count
+--------------  -------
+clean_data            1
+classification        1
+clustering            1
+eda_stats             1
+regression            1
+all                   1
+total                 6
+
+Select jobs to execute...
+Execute 1 jobs...
+[Tue Dec  8 18:35:37 2026]
+localrule clean_data:
+    input: data/raw/winequality-data.csv
+    output: data/processed/clean_wine.csv, data/processed/train.csv, data/processed/test.csv, results/tables/cleaning_summary.csv
+    jobid: 1
+    reason: Missing output files: data/processed/clean_wine.csv, results/tables/cleaning_summary.csv
+    resources: tmpdir=/tmp
+[Tue Dec  8 18:35:38 2026]
+Finished jobid: 1 (Rule: clean_data)
+1 of 6 steps (17%) done
+Select jobs to execute...
+Execute 1 jobs...
+[Tue Dec  8 18:35:38 2026]
+localrule classification:
+    input: data/processed/clean_wine.csv
+    output: results/tables/classification_metrics.csv, results/figures/confusion_matrix.png
+    jobid: 4
+    reason: Input files updated by another job: data/processed/clean_wine.csv
+    resources: tmpdir=/tmp
+Waiting at most 5 seconds for missing files:
+results/tables/classification_metrics.csv (missing locally)
+results/figures/confusion_matrix.png (missing locally)
+MissingOutputException in rule classification in file "/home/ufaz/CSPC_HAL9000/CSPC_HAL9000/Snakefile", line 44:
+Job 4  completed successfully, but some output files are missing. Missing files after 5 seconds. This might be due to filesystem latency. If that is the case, consider to increase the wait time with --latency-wait:
+results/tables/classification_metrics.csv (missing locally, parent dir contents: cluster_summary.csv, cleaning_summary.csv, regression_metrics.csv)
+results/figures/confusion_matrix.png (missing locally, parent dir contents: regression_predictions.png, clusters_pca.png)
+Shutting down, this might take some time.
+Exiting because a job execution failed. Look above for error messages
+Complete log(s): /home/ufaz/CSPC_HAL9000/CSPC_HAL9000/.snakemake/log/2026-12-08T183537.486478.snakemake.log
+Elapsed time: 0:00:06.518597
+WorkflowError:
+At least one job did not complete successfully.

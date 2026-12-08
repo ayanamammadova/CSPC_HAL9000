@@ -1,0 +1,4 @@
+test,group,statistic,p_value
+Shapiro-Wilk,good (>=7),0.98089391152896,6.533973356432531e-08
+Shapiro-Wilk,rest (<7),0.9511335427028745,1.2954909009582688e-28
+Mann-Whitney U,good vs rest,1429596.5,2.0944872136563027e-120
