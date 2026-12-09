@@ -9,6 +9,7 @@ from sklearn.metrics import (
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+import matplotlib.pyplot as plt
 
 train = pd.read_csv("data/processed/train.csv")
 test = pd.read_csv("data/processed/test.csv")
@@ -127,3 +128,36 @@ comparison.to_csv("results/tables/regression_metrics.csv", index=False)
 
 print("\nModel Comparison:")
 print(comparison)
+
+#plots
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    y_test,
+    linear_predictions,
+    alpha=0.5,
+    label="Linear Regression"
+)
+
+plt.scatter(
+    y_test,
+    polynomial_predictions,
+    alpha=0.5,
+    label="Polynomial Regression"
+)
+
+plt.plot(
+    [y_test.min(), y_test.max()],
+    [y_test.min(), y_test.max()],
+    linestyle="--",
+    label="Perfect Predictions"
+)
+
+plt.xlabel("Actual Quality")
+plt.ylabel("Predicted Quality")
+plt.title("Actual vs Predicted Wine Quality")
+plt.legend()
+plt.grid(True)
+
+plt.savefig("results/figures/regression_predictions.png")
+plt.close()
