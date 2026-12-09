@@ -113,3 +113,17 @@ print("MAE:", polynomial_mae)
 print("MSE:", polynomial_mse)
 print("RMSE:", polynomial_rmse)
 print("R2:", polynomial_r2)
+
+#table linear polynomial
+comparison = pd.DataFrame({
+    "Model": ["Linear Regression", "Polynomial Regression"],
+    "MAE": [linear_mae, polynomial_mae],
+    "MSE": [linear_mse, polynomial_mse],
+    "RMSE": [linear_rmse, polynomial_rmse],
+    "R2": [linear_r2, polynomial_r2]
+})
+
+comparison.to_csv("results/tables/regression_metrics.csv", index=False)
+
+print("\nModel Comparison:")
+print(comparison)
