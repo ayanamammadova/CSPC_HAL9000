@@ -161,3 +161,39 @@ plt.grid(True)
 
 plt.savefig("results/figures/regression_predictions.png")
 plt.close()
+
+
+#residuals and residuals plot
+linear_residuals = y_test - linear_predictions
+polynomial_residuals = y_test - polynomial_predictions
+
+plt.figure(figsize=(8, 6))
+
+plt.scatter(
+    y_test,
+    linear_residuals,
+    alpha=0.5,
+    label="Linear Regression"
+)
+
+plt.scatter(
+    y_test,
+    polynomial_residuals,
+    alpha=0.5,
+    label="Polynomial Regression"
+)
+
+plt.axhline(
+    y=0,
+    linestyle="--",
+    label="Zero Residual"
+)
+
+plt.xlabel("Actual Quality")
+plt.ylabel("Residuals")
+plt.title("Residual Plot")
+plt.legend()
+plt.grid(True)
+
+plt.savefig("results/figures/regression_residuals.png")
+plt.close()
