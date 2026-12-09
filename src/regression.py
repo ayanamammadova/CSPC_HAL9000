@@ -6,6 +6,9 @@ from sklearn.metrics import (
     mean_squared_error,
     r2_score
 )
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
 train = pd.read_csv("data/processed/train.csv")
 test = pd.read_csv("data/processed/test.csv")
@@ -77,4 +80,36 @@ linear_train_rmse = np.sqrt(linear_train_mse)
 linear_train_r2 = r2_score(y_train, linear_train_predictions)
 
 
+#polinomial regression degree 2 with scikit
+polynomial_model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("polynomial", PolynomialFeatures(degree=2, include_bias=False)),
+    ("regression", LinearRegression())
+])
 
+polynomial_model.fit(X_train, y_train)
+
+polynomial_predictions = polynomial_model.predict(X_test)
+
+polynomial_train_predictions = polynomial_model.predict(X_train)
+
+print("Polynomial predictions:", polynomial_predictions[:5])
+print("Polynomial features:", polynomial_model.named_steps["polynomial"].n_output_features_)
+
+polynomial_mae = mean_absolute_error(y_test, polynomial_predictions)
+polynomial_mse = mean_squared_error(y_test, polynomial_predictions)
+polynomial_rmse = np.sqrt(polynomial_mse)
+polynomial_r2 = r2_score(y_test, polynomial_predictions)
+
+
+polynomial_train_mae = mean_absolute_error(y_train, polynomial_train_predictions)
+polynomial_train_mse = mean_squared_error(y_train, polynomial_train_predictions)
+polynomial_train_rmse = np.sqrt(polynomial_train_mse)
+polynomial_train_r2 = r2_score(y_train, polynomial_train_predictions)
+
+
+print("\nPolynomial Regression Metrics:")
+print("MAE:", polynomial_mae)
+print("MSE:", polynomial_mse)
+print("RMSE:", polynomial_rmse)
+print("R2:", polynomial_r2)
