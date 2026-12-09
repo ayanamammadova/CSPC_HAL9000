@@ -1,5 +1,12 @@
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
 train = pd.read_csv("data/processed/train.csv")
 test = pd.read_csv("data/processed/test.csv")
 
@@ -33,3 +40,41 @@ X_test_scaled = np.column_stack((
 ))
 
 print("Scaled training features:", X_train_scaled.shape)
+#linear regression with scipy
+def mse_function(beta, X, y):
+    predictions = X @ beta
+    errors = y - predictions
+    mse = np.mean(errors ** 2)
+    return mse
+
+
+initial_beta = np.zeros(X_train_scaled.shape[1])
+
+result = minimize(
+    mse_function,
+    initial_beta,
+    args=(X_train_scaled, y_train),
+    method="SLSQP"
+)
+
+beta_optimal = result.x
+
+print("Optimization successful:", result.success)
+print("Optimal coefficients:", beta_optimal)
+
+
+linear_predictions = X_test_scaled @ beta_optimal
+linear_train_predictions = X_train_scaled @ beta_optimal
+linear_mae = mean_absolute_error(y_test, linear_predictions)
+linear_mse = mean_squared_error(y_test, linear_predictions)
+linear_rmse = np.sqrt(linear_mse)
+linear_r2 = r2_score(y_test, linear_predictions)
+
+
+linear_train_mae = mean_absolute_error(y_train, linear_train_predictions)
+linear_train_mse = mean_squared_error(y_train, linear_train_predictions)
+linear_train_rmse = np.sqrt(linear_train_mse)
+linear_train_r2 = r2_score(y_train, linear_train_predictions)
+
+
+
