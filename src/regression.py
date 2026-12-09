@@ -197,3 +197,22 @@ plt.grid(True)
 
 plt.savefig("results/figures/regression_residuals.png")
 plt.close()
+
+
+# histogram for quality distribution
+plt.figure(figsize=(8, 6))
+
+plt.hist(
+    y_train,
+    bins=np.arange(y_train.min() - 0.5, y_train.max() + 1.5, 1),
+    edgecolor="black"
+)
+
+plt.xlabel("Wine Quality")
+plt.ylabel("Frequency")
+plt.title("Distribution of Wine Quality")
+plt.xticks(range(int(y_train.min()), int(y_train.max()) + 1))
+plt.grid(axis="y", alpha=0.3)
+
+plt.savefig("results/figures/quality_distribution.png")
+plt.close()
