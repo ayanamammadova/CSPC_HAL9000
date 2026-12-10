@@ -4,7 +4,9 @@ rule all:
         "results/tables/cleaning_summary.csv",
         "results/tables/descriptive_statistics.csv",
         "results/figures/correlation_heatmap.png",
+        "results/figures/alcohol_by_quality.png",
         "results/tables/hypothesis_tests.csv",
+        "results/test_cleaning.done",
         "results/tables/regression_metrics.csv",
         "results/figures/regression_predictions.png",
         "results/tables/classification_metrics.csv",
@@ -29,16 +31,20 @@ rule eda_stats:
     output:
         "results/tables/descriptive_statistics.csv",
         "results/figures/correlation_heatmap.png",
+        "results/figures/alcohol_by_quality.png",
         "results/tables/hypothesis_tests.csv"
     shell: "python src/eda_stats.py"
 
 
 rule regression:
-    input: "data/processed/clean_wine.csv"
+    input:
+        "data/processed/train.csv",
+        "data/processed/test.csv"
     output:
         "results/tables/regression_metrics.csv",
         "results/figures/regression_predictions.png"
-    shell: "python src/regression.py"
+    shell:
+        "python src/regression.py"
 
 
 rule classification:
@@ -55,3 +61,12 @@ rule clustering:
         "results/tables/cluster_summary.csv",
         "results/figures/clusters_pca.png"
     shell: "python src/clustering.py"
+
+rule test_cleaning:
+    input:
+        "src/cleaning.py",
+        "tests/test_cleaning.py"
+    output:
+        touch("results/test_cleaning.done")
+    shell:
+        "pytest -v tests/test_cleaning.py"
