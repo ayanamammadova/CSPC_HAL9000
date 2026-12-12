@@ -4,7 +4,7 @@ channels:
   - conda-forge
 
 dependencies:
-  - python=3.11.16
+  - python=3.11.9
   - numpy=2.4.6
   - pandas=2.3.3
   - scipy=1.17.1
@@ -12,4 +12,4 @@ dependencies:
   - scikit-learn=1.9.1
   - seaborn=0.13.2
   - pytest=9.1.1
-  - snakemake=9.22.0
+  - snakemake=9.27.0
