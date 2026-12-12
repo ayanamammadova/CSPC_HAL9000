@@ -12,4 +12,6 @@ dependencies:
   - scikit-learn=1.9.1
   - seaborn=0.13.2
   - pytest=9.1.1
-  - snakemake=9.27.0
+  - pip
+  - pip:
+      - snakemake==9.27.0
