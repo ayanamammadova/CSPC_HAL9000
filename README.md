@@ -91,7 +91,7 @@ All five tests passed locally. We also forced a regression run on the existing s
 | Member | Assigned role | Confirmed contribution |
 |---|---|---|
 | Polad Mammadov | Lead and integration | Ran the five tests and independently reproduced the regression metrics on the shared test set. |
-| [Name] | Pipeline | [Confirm completed work] |
+| Ayan Mammadova | Pipeline | Worked on the Snakemake workflow, pipeline automation, and integration of the project components |
 | [Name] | Data and statistics | [Confirm completed work] |
 | [Name] | Regression | [Confirm completed work] |
 | [Name] | Classification | [Confirm completed work] |
