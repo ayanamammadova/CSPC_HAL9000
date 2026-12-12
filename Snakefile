@@ -12,7 +12,12 @@ rule all:
         "results/tables/classification_metrics.csv",
         "results/figures/confusion_matrix.png",
         "results/tables/cluster_summary.csv",
-        "results/figures/clusters_pca.png"
+        "results/figures/clusters_pca.png",
+        "results/figures/error_by_score.png",
+        "results/figures/feature_importance.png",
+        "results/tables/regression_train_test.csv",
+        "results/figures/regression_residuals.png",
+        "results/figures/quality_distribution.png",
 
 
 rule clean_data:
@@ -42,16 +47,21 @@ rule regression:
         "data/processed/test.csv"
     output:
         "results/tables/regression_metrics.csv",
-        "results/figures/regression_predictions.png"
+        "results/tables/regression_train_test.csv",
+        "results/figures/regression_predictions.png",
+        "results/figures/regression_residuals.png",
+        "results/figures/quality_distribution.png"
     shell:
         "python src/regression.py"
 
 
 rule classification:
-    input: "data/processed/clean_wine.csv"
+    input:"data/processed/train.csv", "data/processed/test.csv"
     output:
         "results/tables/classification_metrics.csv",
-        "results/figures/confusion_matrix.png"
+        "results/figures/confusion_matrix.png",
+        "results/figures/error_by_score.png",
+        "results/figures/feature_importance.png"
     shell: "python src/classification.py"
 
 
