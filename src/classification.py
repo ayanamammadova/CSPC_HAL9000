@@ -42,14 +42,16 @@ print("Recall:   ", recall_score(y_test, pred))
 print("F1:       ", f1_score(y_test, pred))
 print("ROC AUC:  ", roc_auc_score(y_test, proba))
 
+os.makedirs("results/figures", exist_ok=True)
+os.makedirs("results/tables", exist_ok=True)
+
 cm = confusion_matrix(y_test, pred)
 print("\nConfusion matrix (rows = real, columns = predicted):")
 print(cm)
 
-os.makedirs("figures", exist_ok=True)
 ConfusionMatrixDisplay(cm, display_labels=["not good", "good"]).plot(cmap="Blues")
 plt.title("Random forest: good vs not good")
-plt.savefig("figures/confusion_matrix.png", dpi=150)
+plt.savefig("results/figures/confusion_matrix.png", dpi=150)
 plt.close()
 
 
@@ -65,7 +67,7 @@ plt.bar(by_score.index.astype(str), by_score["error_rate"] * 100, color="indianr
 plt.xlabel("Taster score")
 plt.ylabel("Wines misclassified (%)")
 plt.title("Where the random forest makes mistakes")
-plt.savefig("figures/error_by_score.png", dpi=150)
+plt.savefig("results/figures/error_by_score.png", dpi=150)
 plt.close()
 
 
@@ -75,10 +77,23 @@ importance = pd.Series(result.importances_mean, index=X_test.columns).sort_value
  
 print("\nFeature importance (drop in ROC AUC when the column is shuffled):")
 print(importance.sort_values(ascending=False).round(4))
- 
+
 importance.plot(kind="barh", color="teal")
 plt.xlabel("Drop in ROC AUC when the feature is shuffled")
 plt.title("Which chemicals help identify a good wine?")
 plt.tight_layout()
-plt.savefig("figures/feature_importance.png", dpi=150)
+plt.savefig("results/figures/feature_importance.png", dpi=150)
 plt.close()
+
+metrics = pd.DataFrame({
+    "metric": ["accuracy", "precision", "recall", "f1", "roc_auc"],
+    "value": [
+        accuracy_score(y_test, pred),
+        precision_score(y_test, pred, zero_division=0),
+        recall_score(y_test, pred, zero_division=0),
+        f1_score(y_test, pred, zero_division=0),
+        roc_auc_score(y_test, proba)
+    ]
+})
+
+metrics.to_csv("results/tables/classification_metrics.csv", index=False)
