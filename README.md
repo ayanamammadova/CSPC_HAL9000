@@ -1,1 +1,1 @@
-snakemake --cores 1 results/tables/descriptive_statistics.csv    // to run only eda_stats.py and cleaning.py
+Polad, add here something
