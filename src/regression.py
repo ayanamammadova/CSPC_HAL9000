@@ -40,6 +40,10 @@ linear_model=LinearRegression()
 
 linear_model.fit(X_train_scaled,y_train)
 
+print("\nlinear regression coeficients:")
+print("intercept:",linear_model.intercept_)
+print("coeficients:", linear_model.coef_)
+
 y_pred=linear_model.predict(X_test_scaled)
 y_train_pred=linear_model.predict(X_train_scaled)
 
@@ -54,6 +58,11 @@ linear_train_mae=mean_absolute_error(y_train,y_train_pred)
 linear_train_mse =mean_squared_error(y_train,y_train_pred)
 linear_train_rmse = np.sqrt(linear_train_mse)
 linear_train_r2 = r2_score(y_train,y_train_pred)
+
+n =X_train.shape[0]
+p_linear=X_train.shape[1]
+
+linear_train_adjusted_r2=1-(1 -linear_train_r2)*(n- 1) /(n - p_linear-1)
 
 
 #polinomial regression degree 2 
@@ -84,6 +93,9 @@ polynomial_train_mse = mean_squared_error(y_train, polynomial_train_predictions)
 polynomial_train_rmse = np.sqrt(polynomial_train_mse)
 polynomial_train_r2 = r2_score(y_train, polynomial_train_predictions)
 
+p_polynomial=polynomial_model.named_steps["polynomial"].n_output_features_
+
+polynomial_train_adjusted_r2 = 1 -(1-polynomial_train_r2) * (n - 1) / (n - p_polynomial - 1)
 
 print("\nPolynomial Regression Metrics:")
 print("MAE:", polynomial_mae)
@@ -138,7 +150,14 @@ train_test_comparison = pd.DataFrame({
         linear_r2,
         polynomial_train_r2,
         polynomial_r2
+    ],
+    "Adjusted R2": [
+        linear_train_adjusted_r2,
+        np.nan,
+        polynomial_train_adjusted_r2,
+        np.nan
     ]
+        
 })
 
 train_test_comparison.to_csv(
