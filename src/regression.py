@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -15,7 +14,7 @@ train = pd.read_csv("data/processed/train.csv")
 test = pd.read_csv("data/processed/test.csv")
 
 
-X_train = train.drop(columns="quality").to_numpy()
+X_train=train.drop(columns="quality").to_numpy()
 y_train = train["quality"].to_numpy()
 
 X_test = test.drop(columns="quality").to_numpy()
@@ -32,56 +31,32 @@ X_std = X_train.std(axis=0)
 X_train_scaled = (X_train - X_mean)/X_std
 X_test_scaled = (X_test - X_mean)/X_std
 
-
-X_train_scaled = np.column_stack((
-    np.ones(X_train_scaled.shape[0]),
-    X_train_scaled
-))
-
-X_test_scaled = np.column_stack((
-    np.ones(X_test_scaled.shape[0]),
-    X_test_scaled
-))
-
 print("Scaled training features:", X_train_scaled.shape)
-#linear regression with scipy
-def mse_function(beta, X, y):
-    predictions = X @ beta
-    errors = y - predictions
-    mse = np.mean(errors ** 2)
-    return mse
 
 
-initial_beta = np.zeros(X_train_scaled.shape[1])
+#linear regression 
 
-result = minimize(
-    mse_function,
-    initial_beta,
-    args=(X_train_scaled, y_train),
-    method="SLSQP"
-)
+linear_model=LinearRegression()
 
-beta_optimal = result.x
+linear_model.fit(X_train_scaled,y_train)
 
-print("Optimization successful:", result.success)
-print("Optimal coefficients:", beta_optimal)
+y_pred=linear_model.predict(X_test_scaled)
+y_train_pred=linear_model.predict(X_train_scaled)
 
+#testing metr
+linear_mae = mean_absolute_error(y_test,y_pred)
+linear_mse=mean_squared_error(y_test,y_pred)
+linear_rmse =np.sqrt(linear_mse)
+linear_r2 = r2_score(y_test,y_pred)
 
-linear_predictions = X_test_scaled @ beta_optimal
-linear_train_predictions = X_train_scaled @ beta_optimal
-linear_mae = mean_absolute_error(y_test, linear_predictions)
-linear_mse = mean_squared_error(y_test, linear_predictions)
-linear_rmse = np.sqrt(linear_mse)
-linear_r2 = r2_score(y_test, linear_predictions)
-
-
-linear_train_mae = mean_absolute_error(y_train, linear_train_predictions)
-linear_train_mse = mean_squared_error(y_train, linear_train_predictions)
+#training metr
+linear_train_mae=mean_absolute_error(y_train,y_train_pred)
+linear_train_mse =mean_squared_error(y_train,y_train_pred)
 linear_train_rmse = np.sqrt(linear_train_mse)
-linear_train_r2 = r2_score(y_train, linear_train_predictions)
+linear_train_r2 = r2_score(y_train,y_train_pred)
 
 
-#polinomial regression degree 2 with scikit
+#polinomial regression degree 2 
 polynomial_model = Pipeline([
     ("scaler", StandardScaler()),
     ("polynomial", PolynomialFeatures(degree=2, include_bias=False)),
@@ -90,7 +65,8 @@ polynomial_model = Pipeline([
 
 polynomial_model.fit(X_train, y_train)
 
-polynomial_predictions = polynomial_model.predict(X_test)
+
+polynomial_predictions=polynomial_model.predict(X_test)
 
 polynomial_train_predictions = polynomial_model.predict(X_train)
 
@@ -129,12 +105,56 @@ comparison.to_csv("results/tables/regression_metrics.csv", index=False)
 print("\nModel Comparison:")
 print(comparison)
 
+#training and test comparison
+
+train_test_comparison = pd.DataFrame({
+    "Model": [
+        "Linear Regression",
+        "Linear Regression",
+        "Polynomial Regression",
+        "Polynomial Regression"
+    ],
+    "Dataset": ["Train", "Test", "Train", "Test"],
+    "MAE": [
+        linear_train_mae,
+        linear_mae,
+        polynomial_train_mae,
+        polynomial_mae
+    ],
+    "MSE": [
+        linear_train_mse,
+        linear_mse,
+        polynomial_train_mse,
+        polynomial_mse
+    ],
+    "RMSE": [
+        linear_train_rmse,
+        linear_rmse,
+        polynomial_train_rmse,
+        polynomial_rmse
+    ],
+    "R2": [
+        linear_train_r2,
+        linear_r2,
+        polynomial_train_r2,
+        polynomial_r2
+    ]
+})
+
+train_test_comparison.to_csv(
+    "results/tables/regression_train_test.csv",
+    index=False
+)
+
+print("\nTraining and test Comparison:")
+print(train_test_comparison)
+
 #plots
 plt.figure(figsize=(8, 6))
 
 plt.scatter(
     y_test,
-    linear_predictions,
+    y_pred,
     alpha=0.5,
     label="Linear Regression"
 )
@@ -147,8 +167,8 @@ plt.scatter(
 )
 
 plt.plot(
-    [y_test.min(), y_test.max()],
-    [y_test.min(), y_test.max()],
+    [y_test.min(),y_test.max()],
+    [y_test.min(),y_test.max()],
     linestyle="--",
     label="Perfect Predictions"
 )
@@ -164,7 +184,7 @@ plt.close()
 
 
 #residuals and residuals plot
-linear_residuals = y_test - linear_predictions
+linear_residuals = y_test -y_pred
 polynomial_residuals = y_test - polynomial_predictions
 
 plt.figure(figsize=(8, 6))
@@ -204,7 +224,7 @@ plt.figure(figsize=(8, 6))
 
 plt.hist(
     y_train,
-    bins=np.arange(y_train.min() - 0.5, y_train.max() + 1.5, 1),
+    bins=np.arange(y_train.min()-0.5,y_train.max()+1.5, 1),
     edgecolor="black"
 )
 
