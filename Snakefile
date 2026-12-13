@@ -17,7 +17,7 @@ rule all:
         "results/figures/feature_importance.png",
         "results/tables/regression_train_test.csv",
         "results/figures/regression_residuals.png",
-        "results/figures/quality_distribution.png",
+        "results/figures/quality_distribution.png"
 
 
 rule clean_data:
@@ -79,12 +79,17 @@ rule clustering:
         "results/tables/cluster_summary.csv",
         "results/figures/clusters_pca.png"
     shell: "python src/clustering.py"
+
 rule run_tests:
     input:
         "src/cleaning.py",
         "src/regression.py",
+        "src/classification.py",
+        "src/clustering.py",
         "tests/test_cleaning.py",
-        "tests/test_regression.py"
+        "tests/test_regression.py",
+        "tests/test_classification.py",
+        "tests/test_clustering.py"
     output:
         touch("results/tests.done")
     shell:
