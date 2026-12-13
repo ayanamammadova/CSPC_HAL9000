@@ -2,17 +2,34 @@
 
 UFAZ · Computer Science for Physics and Chemistry · Team HAL9000
 
-How close can a model get to a wine taster’s quality score if all it sees is chemical measurements? That’s what we’re testing here. We train models on wines with known scores, then compare their predictions with the recorded scores for 660 wines we held out for testing. One catch: the data has only one score per wine, so we can’t say how much individual tasters agree with each other.
+## About the project
 
-## Data
+How closely can chemical measurements predict the quality score wine experts give a white wine? We used 11 measurements per wine from the dataset, including acidity, density, and alcohol content, and tried to answer that in three ways:
 
-The raw data lives in `data/raw/winequality-data.csv`. Each row has 11 chemical measurements (acidity, residual sugar, density, pH, and alcohol content are some of them), a quality score in the `quality` column, and an `id`. There are extra notes about the dataset in `data/raw/winequality.names`.
+- **Regression:** Linear and degree-two polynomial regression predict a numerical quality score.
+- **Classification:** A random forest predicts whether a wine scores 7 or higher. A majority-class classifier gives us a baseline to compare it against.
+- **Clustering:** K-Means groups the wines by their standardized chemical measurements. We compare the average quality score of each group and plot the groups on two principal components.
 
-Our cleaning script drops the `id` column and throws out 620 exact duplicate rows, so 3,918 records become 3,298 wines. It also flags 565 of those wines for unusually high or low measurements (using the interquartile range), but we leave them in the analysis. Then it splits the 3,298 wines into 2,638 for training and 660 for testing. The split uses a fixed seed of 42 and keeps the proportions of quality scores roughly the same in both sets.
+One caveat: the dataset has only one recorded sensory score per wine. That lets us measure how close a model gets to that score, but it can’t tell us whether a model could replace an individual taster. For that, we’d also need the individual tasters’ ratings.
+
+## Dataset
+
+We got the files from the [UCI Wine Quality Dataset competition on Kaggle](https://www.kaggle.com/c/uci-wine-quality-dataset). The original study behind the data is [Cortez et al. (2009), *Modeling wine preferences by data mining from physicochemical properties*](https://doi.org/10.1016/j.dss.2009.05.016), and you’ll find more details in [the dataset notes](data/raw/winequality.names).
+
+The workflow reads `data/raw/winequality-data.csv`. Each row has 11 chemical measurements, a quality score, and an identifier. The cleaning script drops the identifier first and then looks for exact duplicate rows.
+
+| Cleaning or splitting step | Number of wines |
+|---|---:|
+| Labelled wines in the raw file | 3,918 |
+| Wines remaining after duplicate removal | 3,298 |
+| Training set | 2,638 |
+| Test set | 660 |
+
+The outlier check flagged 565 wines, but we kept them in the data. We split the wines into training and test sets with a stratified 80/20 split and random seed 42. Regression and classification both use this same split.
 
 ## Setup
 
-Make sure Git and Conda are installed, then run these commands in a terminal:
+You’ll need Git and Conda. Open a terminal and run:
 
 ```bash
 git clone https://github.com/ayanamammadova/CSPC_HAL9000.git
@@ -21,47 +38,9 @@ conda env create -f environment.yml
 conda activate cspc
 ```
 
-Run everything below from the repository root (the folder with the Snakefile in it). If you already created the environment, `conda activate cspc` is all you need.
+Run everything else from the repository root, the folder where the `Snakefile` lives.
 
-## Running the analysis
-
-First, check that the cleaning and splitting code works:
-
-```bash
-pytest -q
-```
-
-The eight tests check that the `id` column gets dropped, that duplicates get removed, that the split has the right sizes, that the quality classes show up in the test split, and that the split is repeatable.
-
-Next, generate the descriptive statistics and plots:
-
-```bash
-snakemake --cores 1 results/tables/descriptive_statistics.csv
-```
-
-If the cleaned dataset is missing, this runs the cleaning step too. The statistics script makes a correlation heatmap and a boxplot of alcohol by quality, and it runs hypothesis tests that compare alcohol content between wines scoring at least 7 and wines scoring below 7. Snakemake can skip steps whose outputs already exist.
-
-Then rerun the regression and look at the scores:
-
-```bash
-snakemake --cores 1 --force regression
-cat results/tables/regression_metrics.csv
-```
-
-Both models use the same training and test files. Linear regression fits a weighted combination of the measurements, and degree-2 polynomial regression adds squared measurements and pairwise interactions on top of that. Both scale the measurements with parameters learned from the training set.
-
-## Regression results
-
-Here’s what we got:
-
-| Model | MAE | MSE | RMSE | R² |
-|---|---:|---:|---:|---:|
-| Linear regression | 0.570 | 0.529 | 0.727 | 0.335 |
-| Degree-2 polynomial regression | 0.556 | 0.494 | 0.703 | 0.379 |
-
-MAE is the average absolute difference between predicted and recorded scores. On the held-out wines, polynomial regression’s MAE is about 0.014 quality points lower than linear regression’s. To see individual predictions next to the recorded scores, open `results/figures/regression_predictions.png`.
-
-## Workflow status
+## Running the workflow and tests
 
 To run the whole workflow:
 
@@ -69,34 +48,63 @@ To run the whole workflow:
 snakemake --cores 1
 ```
 
-Heads up: this doesn’t finish yet. Classification and clustering are still pending in this version, and the Snakefile already expects what they produce (metrics, a confusion matrix, a cluster summary, and a PCA plot). Those scripts are empty, so the command stops because the files are missing.
+To run the test suite:
 
-All five tests passed locally. We also forced a regression run on the existing split, and it reproduced the saved metrics to six decimal places. That run used Python 3.11.16 and Snakemake 9.27.0, but `environment.yml` specifies Snakemake 9.22.0, so the Snakemake versions differ. We still haven’t done a full run from a fresh clone with the pinned environment.
+```bash
+pytest
+```
 
-## Repository guide
+The repository already includes generated results. If you want to rebuild every target from the raw data, use:
 
-| Path | Contents |
+```bash
+snakemake --cores 1 --forceall
+```
+
+The workflow covers cleaning, descriptive statistics, regression, classification, clustering, and tests. There are eight tests in total: five cover cleaning and splitting, and three cover regression standardization, metrics, and adjusted R². We also checked a fresh clone with the revised environment, and all seven workflow steps completed. All eight tests passed, including after a forced rebuild.
+
+## Results
+
+| Analysis | Result |
 |---|---|
-| `data/raw/` | Original data and dataset notes |
-| `data/processed/` | Cleaned data and shared training and test splits |
+| Linear regression | Mean absolute error of 0.570 quality points on the 660 test wines |
+| Degree-two polynomial regression | Mean absolute error of 0.556 quality points on the same test wines |
+| Random-forest classification | Accuracy of 0.811 and recall of 0.593 for wines scoring 7 or higher |
+| K-Means clustering | Three groups of 1,038, 1,121, and 1,139 wines, with average quality scores of 5.90, 5.55, and 6.13 respectively |
+
+Compared with linear regression, the polynomial model lowered the average absolute error by about 0.014 quality points. The random forest caught about 59% of the test wines that actually scored 7 or higher.
+
+## Repository structure
+
+| Path | What’s in it |
+|---|---|
+| `data/raw/` | The original labelled data, supplementary CSVs, and dataset notes |
+| `data/processed/` | The cleaned dataset and the shared training and test sets |
 | `src/` | Python scripts for inspection, cleaning, statistics, and modeling |
-| `tests/` | Tests for cleaning and splitting |
-| `results/tables/` | Cleaning summary, descriptive statistics, hypothesis tests, and regression metrics |
-| `results/figures/` | Exploratory plots and regression figures |
-| `Snakefile` | Workflow rules and output targets |
-| `environment.yml` | Conda environment and dependency versions |
+| `tests/` | Tests for cleaning, splitting, and regression |
+| `results/tables/` | Cleaning summaries, descriptive statistics, hypothesis tests, model metrics, and cluster summaries |
+| `results/figures/` | Exploratory plots, regression diagnostics, classification figures, and the PCA cluster plot |
+| `Snakefile` | The workflow rules and their input and output files |
+| `environment.yml` | The Conda environment, with the analysis packages pinned |
+| `pytest.ini` | Pytest configuration |
+
+### Supplementary files
+
+- `data/raw/winequality-solution-input.csv` has the chemical measurements and identifiers for wines without quality labels. Our models are evaluated on the held-out portion of the labelled dataset instead.
+- `data/raw/winequality-submission-example.csv` shows the competition submission format, with columns `id` and `quality`. Its example scores are left out of model training and evaluation.
+- `src/data_inspection.py` is an optional script for poking around the raw file. Run `python src/data_inspection.py` to see column types, missing-value counts, duplicate counts, score frequencies, and summary statistics.
 
 ## Team contributions
 
-| Member | Assigned role | Confirmed contribution |
-|---|---|---|
-| Polad Mammadov | Lead and integration | Ran the five tests and independently reproduced the regression metrics on the shared test set. |
-| Ayan Mammadova | Pipeline | Worked on the Snakemake workflow, pipeline automation, and integration of the project components |
-| [Name] | Data and statistics | [Confirm completed work] |
-| [Name] | Regression | [Confirm completed work] |
-| [Name] | Classification | [Confirm completed work] |
-| [Name] | Writing, LaTeX, and unsupervised analysis | [Confirm completed work] |
+| Team member | Contribution |
+|---|---|
+| Polad Mammadov | Ran all eight tests and confirmed they passed, independently reproduced the regression metrics, and committed updates to the README, the environment setup, and Git tracking of the Snakemake cache files. |
+| Ayan Mammadova | Built the repository structure, connected the analysis and tests through Snakemake, and updated the environment and workflow instructions. |
+| Ali Imanzade | Wrote the data cleaning, the stratified split, and their tests. Also produced the descriptive statistics, hypothesis tests, correlation heatmap, and alcohol-by-quality plot. |
+| Irada | Added the raw dataset and the inspection script. Built the regression models, diagnostic plots, metric comparisons, and regression tests. |
+| Kseniya Rakhmanina | Built the random-forest classifier, evaluated it against a majority-class baseline, and made the classification figures. |
+| Ayaz | Built the K-Means clustering on standardized measurements, summarized quality scores by cluster, and visualized the groups with PCA. |
 
-## License
 
-The project code is released under the [MIT License](LICENSE).
+## Licence
+
+The project code is released under the [MIT License](LICENSE). Copyright 2026 UFAZ HAL9000. Dataset attribution is in the Dataset section above.
