@@ -100,9 +100,9 @@ Compared with linear regression, the polynomial model lowered the average absolu
 | Polad Mammadov | Ran all eight tests and confirmed they passed, independently reproduced the regression metrics, and committed updates to the README, the environment setup, and Git tracking of the Snakemake cache files. |
 | Ayan Mammadova | Built the repository structure, connected the analysis and tests through Snakemake, and updated the environment and workflow instructions. |
 | Ali Imanzade | Wrote the data cleaning, the stratified split, and their tests. Also produced the descriptive statistics, hypothesis tests, correlation heatmap, and alcohol-by-quality plot. |
-| Irada | Added the raw dataset and the inspection script. Built the regression models, diagnostic plots, metric comparisons, and regression tests. |
+| Irada Mahmudova | Added the raw dataset and the inspection script. Built the regression models, diagnostic plots, metric comparisons, and regression tests. |
 | Kseniya Rakhmanina | Built the random-forest classifier, evaluated it against a majority-class baseline, and made the classification figures. |
-| Ayaz | Built the K-Means clustering on standardized measurements, summarized quality scores by cluster, and visualized the groups with PCA. |
+| Ayaz Ismayilov | Built the K-Means clustering on standardized measurements, summarized quality scores by cluster, and visualized the groups with PCA. |
 
 
 ## Licence
