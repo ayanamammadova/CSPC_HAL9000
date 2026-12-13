@@ -4,17 +4,17 @@ UFAZ · Computer Science for Physics and Chemistry · Team HAL9000
 
 ## About the project
 
-How closely can chemical measurements predict the quality score wine experts give a white wine? We used 11 measurements per wine from the dataset, including acidity, density, and alcohol content, and tried to answer that in three ways:
+How closely can chemical measurements predict the quality score wine experts give a white wine? We worked with the dataset’s 11 measurements per wine, including acidity, density, and alcohol content, and tried to answer that in three ways:
 
-- **Regression:** Linear and degree-two polynomial regression predict a numerical quality score.
-- **Classification:** A random forest predicts whether a wine scores 7 or higher. A majority-class classifier gives us a baseline to compare it against.
-- **Clustering:** K-Means groups the wines by their standardized chemical measurements. We compare the average quality score of each group and plot the groups on two principal components.
+- **Regression:** We fit linear and degree-two polynomial regression models to predict the quality score as a number.
+- **Classification:** A random forest predicts whether a wine scores 7 or higher, and we compare it against a majority-class baseline.
+- **Clustering:** K-Means groups the wines by their standardized chemical measurements. We compare each group’s average quality score and plot the groups on two principal components.
 
-One caveat: the dataset has only one recorded sensory score per wine. That lets us measure how close a model gets to that score, but it can’t tell us whether a model could replace an individual taster. For that, we’d also need the individual tasters’ ratings.
+One caveat: the dataset only has a single recorded sensory score for each wine. That lets us measure how close a model gets to that score, but it can’t tell us whether a model could replace an individual taster. For that, we’d need each taster’s own ratings.
 
 ## Dataset
 
-We got the files from the [UCI Wine Quality Dataset competition on Kaggle](https://www.kaggle.com/c/uci-wine-quality-dataset). The original study behind the data is [Cortez et al. (2009), *Modeling wine preferences by data mining from physicochemical properties*](https://doi.org/10.1016/j.dss.2009.05.016), and you’ll find more details in [the dataset notes](data/raw/winequality.names).
+We got the files from the [UCI Wine Quality Dataset competition on Kaggle](https://www.kaggle.com/c/uci-wine-quality-dataset). The original study behind the data is [Cortez et al. (2009), *Modeling wine preferences by data mining from physicochemical properties*](https://doi.org/10.1016/j.dss.2009.05.016). You’ll find more details in [the dataset notes](data/raw/winequality.names).
 
 The workflow reads `data/raw/winequality-data.csv`. Each row has 11 chemical measurements, a quality score, and an identifier. The cleaning script drops the identifier first and then looks for exact duplicate rows.
 
@@ -60,16 +60,16 @@ The repository already includes generated results. If you want to rebuild every 
 snakemake --cores 1 --forceall
 ```
 
-The workflow covers cleaning, descriptive statistics, regression, classification, clustering, and tests. There are eight tests in total: five cover cleaning and splitting, and three cover regression standardization, metrics, and adjusted R². We also checked a fresh clone with the revised environment, and all seven workflow steps completed. All eight tests passed, including after a forced rebuild.
+The workflow covers cleaning, descriptive statistics, regression, classification, clustering, and tests. There are 22 tests in total, and they all passed when we ran `pytest`: five cover cleaning and splitting, three cover regression, six cover classification, and eight cover clustering.
 
 ## Results
 
 | Analysis | Result |
 |---|---|
-| Linear regression | Mean absolute error of 0.570 quality points on the 660 test wines |
-| Degree-two polynomial regression | Mean absolute error of 0.556 quality points on the same test wines |
-| Random-forest classification | Accuracy of 0.811 and recall of 0.593 for wines scoring 7 or higher |
-| K-Means clustering | Three groups of 1,038, 1,121, and 1,139 wines, with average quality scores of 5.90, 5.55, and 6.13 respectively |
+| Linear regression | Predictions are off by 0.570 quality points on average (mean absolute error) across the 660 test wines |
+| Degree-two polynomial regression | Predictions are off by 0.556 quality points on average (mean absolute error) across the same test wines |
+| Random-forest classification | Accuracy of 0.811, with recall of 0.593 for wines scoring 7 or higher |
+| K-Means clustering | Three groups of 1,038, 1,121, and 1,139 wines, with average quality scores of 5.90, 5.55, and 6.13, in that order |
 
 Compared with linear regression, the polynomial model lowered the average absolute error by about 0.014 quality points. The random forest caught about 59% of the test wines that actually scored 7 or higher.
 
@@ -80,7 +80,7 @@ Compared with linear regression, the polynomial model lowered the average absolu
 | `data/raw/` | The original labelled data, supplementary CSVs, and dataset notes |
 | `data/processed/` | The cleaned dataset and the shared training and test sets |
 | `src/` | Python scripts for inspection, cleaning, statistics, and modeling |
-| `tests/` | Tests for cleaning, splitting, and regression |
+| `tests/` | Tests for cleaning, splitting, regression, classification, and clustering |
 | `results/tables/` | Cleaning summaries, descriptive statistics, hypothesis tests, model metrics, and cluster summaries |
 | `results/figures/` | Exploratory plots, regression diagnostics, classification figures, and the PCA cluster plot |
 | `Snakefile` | The workflow rules and their input and output files |
@@ -97,13 +97,12 @@ Compared with linear regression, the polynomial model lowered the average absolu
 
 | Team member | Contribution |
 |---|---|
-| Polad Mammadov | Ran all eight tests and confirmed they passed, independently reproduced the regression metrics, and committed updates to the README, the environment setup, and Git tracking of the Snakemake cache files. |
-| Ayan Mammadova | Built the repository structure, connected the analysis and tests through Snakemake, and updated the environment and workflow instructions. |
-| Ali Imanzade | Wrote the data cleaning, the stratified split, and their tests. Also produced the descriptive statistics, hypothesis tests, correlation heatmap, and alcohol-by-quality plot. |
-| Irada Mahmudova | Added the raw dataset and the inspection script. Built the regression models, diagnostic plots, metric comparisons, and regression tests. |
-| Kseniya Rakhmanina | Built the random-forest classifier, evaluated it against a majority-class baseline, and made the classification figures. |
-| Ayaz Ismayilov | Built the K-Means clustering on standardized measurements, summarized quality scores by cluster, and visualized the groups with PCA. |
-
+| Polad Mammadov | Led the project, took care of the README and the integration work, and did the final checks. |
+| Ayan Mammadova | Set up the repository and wired up the pipeline through the environment file and the Snakefile. |
+| Ali Imanzade | Cleaned and split the data, did the exploratory data analysis and hypothesis tests, and wrote the cleaning and classification tests. Also helped with the paper writing and LaTeX. |
+| Irada Mahmudova | Built the regression models, along with their metrics, tests, and plots. |
+| Kseniya Rakhmanina | Implemented the random-forest classification, the confusion matrix, and the feature importance. Also helped with the paper writing and LaTeX. |
+| Ayaz Ismayilov | Ran the PCA and K-Means clustering and also worked on the presentation. |
 
 ## Licence
 
