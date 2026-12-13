@@ -31,7 +31,7 @@ First, check that the cleaning and splitting code works:
 pytest -q
 ```
 
-The five tests check that the `id` column gets dropped, that duplicates get removed, that the split has the right sizes, that the quality classes show up in the test split, and that the split is repeatable.
+The eight tests check that the `id` column gets dropped, that duplicates get removed, that the split has the right sizes, that the quality classes show up in the test split, and that the split is repeatable.
 
 Next, generate the descriptive statistics and plots:
 
